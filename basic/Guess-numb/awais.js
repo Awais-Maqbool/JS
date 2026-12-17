@@ -1,93 +1,59 @@
-let randomnumb = Math.floor(Math.random()*100+1)
+const form = document.querySelector(".form");
+const input = document.querySelector(".guessField");
+const submit = document.querySelector(".guessSubmit");
+const guesses = document.querySelector(".guesses");
+const remaining = document.querySelector(".lastResult");
+const message = document.querySelector(".lowOrHi");
+const reset = document.createElement("button");
+reset.type = "button";
+reset.textContent = "Play again";
+document.querySelector(".resultParas").appendChild(reset);
 
-let gf = document.querySelector(".guessField")
-let subbtn = document.querySelector(".guessSubmit")
-let pg = document.querySelector(".guesses")
-let rg = document.querySelector(".lastResult")
-let lh = document.querySelector(".lowOrHi")
-let rp = document.querySelector(".resultParas")
+const maxGuesses = 10;
+let answer;
+let attempts;
 
-
-let p = document.createElement("p")
-
-prevguess = []
-remainguess=1
-
-startgame = true;
-
-if(startgame){
-    subbtn.addEventListener("click",(e)=>{
-        e.preventDefault()
-        let guess = gf.value 
-        console.log(guess);
-        validguess(guess)
-    })
+function startGame() {
+    answer = Math.floor(Math.random() * 100) + 1;
+    attempts = [];
+    guesses.textContent = "";
+    remaining.textContent = String(maxGuesses);
+    message.textContent = "";
+    input.value = "";
+    input.disabled = false;
+    submit.disabled = false;
+    reset.hidden = true;
+    input.focus();
 }
 
-function validguess(guess){
-    if(guess == "" ||  guess < 0 || guess>100 || isNaN(guess)){
-        console.log(`please put valid index according to conditions ${guess}`)
+form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (input.disabled) return;
+
+    const guess = Number(input.value);
+    if (!Number.isInteger(guess) || guess < 1 || guess > 100) {
+        message.textContent = "Enter a whole number from 1 to 100.";
+        return;
     }
-    else{
-        prevguess.push(guess)
-        if(remainguess==11){
-            displaymessage(`you lost the game and random value is : ${randomnumb}`)
-            endgame()
-        }
-        else{
-            displayguess(guess)
-            checkguess(guess)
-        }
+
+    attempts.push(guess);
+    guesses.textContent = attempts.join(", ");
+    remaining.textContent = String(maxGuesses - attempts.length);
+    input.value = "";
+
+    if (guess === answer || attempts.length === maxGuesses) {
+        message.textContent = guess === answer
+            ? "You guessed it!"
+            : "No guesses left. The number was " + answer + ".";
+        input.disabled = true;
+        submit.disabled = true;
+        reset.hidden = false;
+        reset.focus();
+    } else {
+        message.textContent = guess < answer ? "Too low." : "Too high.";
+        input.focus();
     }
-}
+});
 
-function checkguess(guess){
-    if(guess == randomnumb){
-        displaymessage("you won the game");
-        endgame()
-    }
-    else if(guess<randomnumb){
-        displaymessage("guess is too low");
-    }
-    else if(guess>randomnumb){
-        displaymessage("guess is too high");
-    }
-}
-
-function displayguess(guess){
-    gf.value=""
-    pg.innerHTML+=`${guess} `
-    remainguess++
-    rg.innerHTML=`${11-remainguess}`
-} 
-
-function displaymessage(message){
-    lh.innerHTML=`<h2> ${message} <h2/>`
-    // lh.innerText = `${message}`
-}
-
-function newgame(){
-    let newbtn = document.querySelector('#newgame')
-    newbtn.addEventListener("click",(e)=>{
-        randomnumb = Math.floor(Math.random()*100+1)
-        pg.innerHTML=""
-        remainguess = 1
-        rg.innerHTML=`${11-remainguess}`
-        gf.removeAttribute("disabled")
-        // rp.removeChild(p)
-
-        startgame = true
-
-    })
-}
-
-function endgame(){
-    
-    gf.value=""
-    gf.setAttribute("disabled","")
-    p.classList.add('button')
-    p.innerHTML='<h2 id = "newgame" > Start new game </h2>'
-    rp.appendChild(p)
-    startgame = false
-    newgame ()
-}
+reset.addEventListener("click", startGame);
+startGame();
